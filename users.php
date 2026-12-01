@@ -590,12 +590,40 @@ var me = currentUser();
 
 
 
+
+function createdUsers() {
+  var list = [];
+  try {
+    list = JSON.parse(localStorage.getItem('users')) || [];
+  } catch (err) {
+    list = [];
+  }
+  return list;
+}
+
+function deleteCreatedUser(id) {
+  var left = [];
+  var list = createdUsers();
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i].id) != String(id)) {
+      left.push(list[i]);
+    }
+  }
+  localStorage.setItem('users', JSON.stringify(left));
+  return '';
+}
+
 function removeUser(form) {
   if (!confirm('Delete this user?')) {
     return false;
   }
   var values = new FormData(form);
-  var error = deleteUser(values.get('id'), me.id);
+  var error = '';
+  if (getUser(values.get('id'))) {
+    error = deleteUser(values.get('id'), me.id);
+  } else {
+    error = deleteCreatedUser(values.get('id'));
+  }
 
   if (error == '') {
     setMessage('User deleted.', 'ok');
@@ -625,8 +653,22 @@ html += '\n';
 html += '<h2 style="margin-top:36px">All users</h2>\n';
 html += '<table>\n';
 html += '  <tr><th>Name</th><th>Email</th><th>Role</th><th>Started</th><th></th></tr>\n';
-for (var i = 0; i < data.users.length; i++) {
-  var u = data.users[i];
+var allUsers = data.users.slice();
+var created = createdUsers();
+for (var c = 0; c < created.length; c++) {
+  var already = false;
+  for (var k = 0; k < allUsers.length; k++) {
+    if (allUsers[k].email.toLowerCase() == created[c].email.toLowerCase()) {
+      already = true;
+    }
+  }
+  if (already) { continue; }
+  var role = created[c].role;
+  if (role == 'incidentmanagment') { role = 'incident_manager'; }
+  allUsers.push({id: created[c].id, name: created[c].name, email: created[c].email, role: role, started: created[c].joined});
+}
+for (var i = 0; i < allUsers.length; i++) {
+  var u = allUsers[i];
   if (u.role == 'admin') { continue; }
   var started = '';
   if (u.started !== undefined) {
