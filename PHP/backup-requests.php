@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Backup Requests | Disaster Response</title>
-  <link rel="stylesheet" href="style1.css">
+  <link rel="stylesheet" href="../CSS/style1.css">
 </head>
 <body>
   <header class="topbar">

@@ -7,7 +7,7 @@
 
     <title>Best Route | Disaster Response</title>
 
-    <link rel="stylesheet" href="style1.css">
+    <link rel="stylesheet" href="../CSS/style1.css">
 </head>
 
 <body>

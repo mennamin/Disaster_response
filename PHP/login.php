@@ -2,7 +2,7 @@
 <html>
 <head>
 <title>Log in</title>
-<link rel="stylesheet" href="login.css">
+<link rel="stylesheet" href="../CSS/login.css">
 </head>
 <body>
   <form id="form">

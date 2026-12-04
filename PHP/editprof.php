@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile</title>
-    <link rel="stylesheet" href="prof.css">
-      <link rel="stylesheet" href="editpf.css">
-       <script src="editpf.js" defer></script>
+    <link rel="stylesheet" href="../CSS/prof.css">
+      <link rel="stylesheet" href="../CSS/editpf.css">
+       <script src="../JS/editpf.js" defer></script>
 </head>
 <body>
     <form onsubmit="return checkform()">

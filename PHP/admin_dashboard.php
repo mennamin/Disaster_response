@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Manage Users &amp; Profiles</title>
-  <link rel="stylesheet" href="css/style.css">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="../CSS/style.css">
 </head>
 <body>
 <div id="page"></div>
@@ -584,112 +584,114 @@ function footerHtml() {
 }
 </script>
 <script>
-requireRole(['admin']);
-
-var me = currentUser();
 
 
+function incidentTable(all) {
+  var html = '';
+  html += '<table>\n';
+  html += '  <tr>\n';
+  html += '    <th>#</th><th>Type</th><th>Location</th><th>Reporter</th>\n';
+  html += '    <th>Severity</th><th>Status</th><th>Description</th><th></th>\n';
+  html += '  </tr>\n';
+
+  for (var i = 0; i < all.length; i++) {
+    var r = all[i];
+    var formId = 'f' + r.id;
 
 
-function createdUsers() {
-  var list = [];
-  try {
-    list = JSON.parse(localStorage.getItem('users')) || [];
-  } catch (err) {
-    list = [];
-  }
-  return list;
-}
+    var injured = 0;
+    var dead = 0;
+    var about = '';
+    if (r.injured !== undefined) { injured = r.injured; }
+    if (r.dead !== undefined) { dead = r.dead; }
+    if (r.description !== undefined) { about = r.description; }
+    if (about.length > 80) { about = about.substring(0, 80) + '...'; }
 
-function deleteCreatedUser(id) {
-  var left = [];
-  var list = createdUsers();
-  for (var i = 0; i < list.length; i++) {
-    if (String(list[i].id) != String(id)) {
-      left.push(list[i]);
+    html += '    <tr>\n';
+    html += '      <td>' + r.id + '</td>\n';
+    html += '      <td>\n';
+    html += '        ' + e(r.type) + '\n';
+    html += '        <br><small style="color:#6b7699">Injured: ' + injured + ', dead: ' + dead;
+    if (about != '') { html += ' - ' + e(about); }
+    html += '</small>\n';
+    html += '      </td>\n';
+    html += '      <td>' + e(r.location) + '</td>\n';
+    html += '      <td>' + e(userName(r.reporter_id)) + '</td>\n';
+    html += '      <td>\n';
+    html += '        <select name="severity" form="' + formId + '">\n';
+    for (var s = 0; s < severities.length; s++) {
+      var selected = '';
+      if (r.severity == severities[s]) { selected = 'selected'; }
+      html += '            <option value="' + severities[s] + '" ' + selected + '>' + ucfirst(severities[s]) + '</option>\n';
     }
+    html += '        </select>\n';
+    html += '      </td>\n';
+    html += '      <td>\n';
+    html += '        <select name="status" form="' + formId + '">\n';
+    for (var s = 0; s < statuses.length; s++) {
+      var selected = '';
+      if (r.status == statuses[s]) { selected = 'selected'; }
+      html += '            <option value="' + statuses[s] + '" ' + selected + '>' + ucfirst(statuses[s]) + '</option>\n';
+    }
+    html += '        </select>\n';
+    html += '      </td>\n';
+    html += '      <td><input class="note" name="note" form="' + formId + '" maxlength="200" placeholder="Status description" value="' + e(r.note) + '"></td>\n';
+    html += '      <td>\n';
+    html += '        <form id="' + formId + '" method="post" onsubmit="return saveIncident(this);">\n';
+    html += '          <input type="hidden" name="id" value="' + r.id + '">\n';
+    html += '          <button class="btn small" type="submit">Save</button>\n';
+    html += '        </form>\n';
+    html += '      </td>\n';
+    html += '    </tr>\n';
   }
-  localStorage.setItem('users', JSON.stringify(left));
-  return '';
+
+  html += '</table>\n';
+  return html;
 }
 
-function removeUser(form) {
-  if (!confirm('Delete this user?')) {
-    return false;
-  }
-  var values = new FormData(form);
-  var error = '';
-  if (getUser(values.get('id'))) {
-    error = deleteUser(values.get('id'), me.id);
-  } else {
-    error = deleteCreatedUser(values.get('id'));
-  }
 
+function saveIncident(form) {
+  var values = new FormData(form);
+  var error = updateIncident(values.get('id'), values.get('severity'), values.get('status'), values.get('note'));
   if (error == '') {
-    setMessage('User deleted.', 'ok');
+    setMessage('Incident #' + parseInt(values.get('id'), 10) + ' updated.', 'ok');
   } else {
     setMessage(error, 'error');
   }
-  location.href = 'users.php';
+  location.href = location.pathname;
   return false;
 }
+</script>
+<script>
+requireRole(['admin']);
+
 
 var message = getMessage();
+var all = sortIncidents(data.incidents);
 
-var pageTitle = 'Manage Users & Profiles';
+var pageTitle = 'Admin Dashboard';
 var html = headerHtml(pageTitle);
+html += '<div class="stats">\n';
+html += '  <div class="stat"><div class="num">' + data.users.length + '</div><div class="label">Users</div></div>\n';
+html += '  <div class="stat"><div class="num">' + all.length + '</div><div class="label">Total incidents (history)</div></div>\n';
+html += '  <div class="stat"><div class="num">' + countStatus(all, ['open', 'assigned']) + '</div><div class="label">Active incidents</div></div>\n';
+html += '  <div class="stat"><div class="num">' + countCritical() + '</div><div class="label">Critical right now</div></div>\n';
+html += '</div>\n';
+html += '\n';
 html += '<div class="actions">\n';
-html += '  <a class="btn secondary" href="admin_dashboard.php">&larr; Back to dashboard</a>\n';
+html += '  <a class="btn" href="users.php">Manage users &amp; profiles</a>\n';
+html += '  <a class="btn secondary" href="report_incident.php">+ Report new incident</a>\n';
+html += '  <a class="btn secondary" href="backup-requests.php">Backup requests</a>\n';
+html += '  <a class="btn secondary" href="resources.php">Department resources</a>\n';
 html += '</div>\n';
 html += '\n';
 if (message) {
   html += '  <div class="flash ' + message.type + '">' + e(message.text) + '</div>\n';
 }
 html += '\n';
-html += '<div class="actions">\n';
-html += '  <a class="btn" href="create-user.php">Add user</a>\n';
-html += '</div>\n';
+html += '<h2>Reports &amp; priority</h2>\n';
 html += '\n';
-html += '<h2 style="margin-top:36px">All users</h2>\n';
-html += '<table>\n';
-html += '  <tr><th>Name</th><th>Email</th><th>Role</th><th>Started</th><th></th></tr>\n';
-var allUsers = data.users.slice();
-var created = createdUsers();
-for (var c = 0; c < created.length; c++) {
-  var already = false;
-  for (var k = 0; k < allUsers.length; k++) {
-    if (allUsers[k].email.toLowerCase() == created[c].email.toLowerCase()) {
-      already = true;
-    }
-  }
-  if (already) { continue; }
-  var role = created[c].role;
-  if (role == 'incidentmanagment') { role = 'incident_manager'; }
-  allUsers.push({id: created[c].id, name: created[c].name, email: created[c].email, role: role, started: created[c].joined});
-}
-for (var i = 0; i < allUsers.length; i++) {
-  var u = allUsers[i];
-  if (u.role == 'admin') { continue; }
-  var started = '';
-  if (u.started !== undefined) {
-    started = u.started;
-  }
-  html += '    <tr>\n';
-  html += '      <td>' + e(u.name) + '</td>\n';
-  html += '      <td>' + e(u.email) + '</td>\n';
-  html += '      <td><span class="badge">' + roleLabel(u.role) + '</span></td>\n';
-  html += '      <td>' + startedText(started) + '</td>\n';
-  html += '      <td>\n';
-  html += '        <a class="btn small secondary" href="profile.php">Open profile</a>\n';
-  html += '        <a class="btn small secondary" href="editprof.php">Edit</a>\n';
-  html += '        <form class="inline" method="post" onsubmit="return removeUser(this);">\n';
-  html += '          <input type="hidden" name="id" value="' + u.id + '">\n';
-  html += '          <button class="btn small danger" type="submit">Delete</button>\n';
-  html += '        </form>\n';
-  html += '      </td>\n';
-  html += '    </tr>\n';
-}
-html += '</table>\n';
+html += incidentTable(all);
 html += footerHtml();
 document.getElementById('page').innerHTML = html;
 </script>

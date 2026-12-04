@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reporter Dashboard</title>
-  <link rel="stylesheet" href="css/style.css">
+  <title>Manage Users &amp; Profiles</title>
+  <link rel="stylesheet" href="../CSS/style.css">
 </head>
 <body>
 <div id="page"></div>
@@ -584,24 +584,112 @@ function footerHtml() {
 }
 </script>
 <script>
-requireRole(['reporter']);
-
+requireRole(['admin']);
 
 var me = currentUser();
-var mine = incidentsOf(me.id);
 
-var pageTitle = 'Reporter Dashboard';
+
+
+
+function createdUsers() {
+  var list = [];
+  try {
+    list = JSON.parse(localStorage.getItem('users')) || [];
+  } catch (err) {
+    list = [];
+  }
+  return list;
+}
+
+function deleteCreatedUser(id) {
+  var left = [];
+  var list = createdUsers();
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i].id) != String(id)) {
+      left.push(list[i]);
+    }
+  }
+  localStorage.setItem('users', JSON.stringify(left));
+  return '';
+}
+
+function removeUser(form) {
+  if (!confirm('Delete this user?')) {
+    return false;
+  }
+  var values = new FormData(form);
+  var error = '';
+  if (getUser(values.get('id'))) {
+    error = deleteUser(values.get('id'), me.id);
+  } else {
+    error = deleteCreatedUser(values.get('id'));
+  }
+
+  if (error == '') {
+    setMessage('User deleted.', 'ok');
+  } else {
+    setMessage(error, 'error');
+  }
+  location.href = 'users.php';
+  return false;
+}
+
+var message = getMessage();
+
+var pageTitle = 'Manage Users & Profiles';
 var html = headerHtml(pageTitle);
-html += '<div class="stats">\n';
-html += '  <div class="stat"><div class="num">' + mine.length + '</div><div class="label">Reports submitted</div></div>\n';
-html += '  <div class="stat"><div class="num">' + countStatus(mine, ['open']) + '</div><div class="label">Waiting for assignment</div></div>\n';
-html += '  <div class="stat"><div class="num">' + countStatus(mine, ['assigned']) + '</div><div class="label">Being handled</div></div>\n';
-html += '  <div class="stat"><div class="num">' + countStatus(mine, ['resolved', 'closed']) + '</div><div class="label">Resolved / closed</div></div>\n';
+html += '<div class="actions">\n';
+html += '  <a class="btn secondary" href="admin_dashboard.php">&larr; Back to dashboard</a>\n';
 html += '</div>\n';
 html += '\n';
+if (message) {
+  html += '  <div class="flash ' + message.type + '">' + e(message.text) + '</div>\n';
+}
+html += '\n';
 html += '<div class="actions">\n';
-html += '  <a class="btn" href="report_incident.php">+ Report new incident</a>\n';
+html += '  <a class="btn" href="create-user.php">Add user</a>\n';
 html += '</div>\n';
+html += '\n';
+html += '<h2 style="margin-top:36px">All users</h2>\n';
+html += '<table>\n';
+html += '  <tr><th>Name</th><th>Email</th><th>Role</th><th>Started</th><th></th></tr>\n';
+var allUsers = data.users.slice();
+var created = createdUsers();
+for (var c = 0; c < created.length; c++) {
+  var already = false;
+  for (var k = 0; k < allUsers.length; k++) {
+    if (allUsers[k].email.toLowerCase() == created[c].email.toLowerCase()) {
+      already = true;
+    }
+  }
+  if (already) { continue; }
+  var role = created[c].role;
+  if (role == 'incidentmanagment') { role = 'incident_manager'; }
+  allUsers.push({id: created[c].id, name: created[c].name, email: created[c].email, role: role, started: created[c].joined});
+}
+for (var i = 0; i < allUsers.length; i++) {
+  var u = allUsers[i];
+  if (u.role == 'admin') { continue; }
+  var started = '';
+  if (u.started !== undefined) {
+    started = u.started;
+  }
+  html += '    <tr>\n';
+  html += '      <td>' + e(u.name) + '</td>\n';
+  html += '      <td>' + e(u.email) + '</td>\n';
+  html += '      <td><span class="badge">' + roleLabel(u.role) + '</span></td>\n';
+  html += '      <td>' + startedText(started) + '</td>\n';
+  html += '      <td>\n';
+  html += '        <a class="btn small secondary" href="profile.php">Open profile</a>\n';
+  html += '        <a class="btn small secondary" href="editprof.php">Edit</a>\n';
+  html += '        <form class="inline" method="post" onsubmit="return removeUser(this);">\n';
+  html += '          <input type="hidden" name="id" value="' + u.id + '">\n';
+  html += '          <button class="btn small danger" type="submit">Delete</button>\n';
+  html += '        </form>\n';
+  html += '      </td>\n';
+  html += '    </tr>\n';
+}
+html += '</table>\n';
 html += footerHtml();
 document.getElementById('page').innerHTML = html;
 </script>

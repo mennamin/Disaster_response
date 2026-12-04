@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Department Dashboard</title>
-  <link rel="stylesheet" href="css/style.css">
+  <title>Report a New Incident</title>
+  <link rel="stylesheet" href="../CSS/style.css">
 </head>
 <body>
 <div id="page"></div>
@@ -584,45 +584,104 @@ function footerHtml() {
 }
 </script>
 <script>
-requireRole(['department']);
+requireRole(['reporter', 'admin']);
+
+var me = currentUser();
+var back = dashboardFor(me.role);
 
 
-var mine = sortIncidents(incidentsWithStatus('assigned'));
+var formType = '';
+var formLocation = '';
+var formSeverity = 'medium';
+var formInjured = 0;
+var formDead = 0;
+var formDescription = '';
+var message = getMessage();
 
-var pageTitle = 'Department Dashboard';
-var html = headerHtml(pageTitle);
-html += '<div class="stats">\n';
-html += '  <div class="stat"><div class="num">' + mine.length + '</div><div class="label">Assigned to us</div></div>\n';
-html += '  <div class="stat"><div class="num">' + countStatus(data.incidents, ['resolved', 'closed']) + '</div><div class="label">Resolved</div></div>\n';
-html += '  <div class="stat"><div class="num">' + data.backup_pending + '</div><div class="label">Backup requests pending</div></div>\n';
-html += '</div>\n';
-html += '\n';
-html += '<div class="actions">\n';
-html += '  <a class="btn" href="backup-requests.php">Request backup</a>\n';
-html += '  <a class="btn secondary" href="reports.html">Report details</a>\n';
-html += '</div>\n';
-html += '\n';
-html += '<h2>Our active incidents</h2>\n';
-html += '<table>\n';
-html += '  <tr><th>#</th><th>Type</th><th>Location</th><th>Severity</th><th>Update</th><th>Time</th><th></th></tr>\n';
-for (var i = 0; i < mine.length; i++) {
-  var r = mine[i];
-  html += '    <tr>\n';
-  html += '      <td>' + r.id + '</td>\n';
-  html += '      <td>' + e(r.type) + '</td>\n';
-  html += '      <td>' + e(r.location) + '</td>\n';
-  html += '      <td><span class="badge ' + r.severity + '">' + r.severity + '</span></td>\n';
-  html += '      <td>' + e(r.note) + '</td>\n';
-  html += '      <td>' + r.time + '</td>\n';
-  html += '      <td><a class="btn small" href="best-route.php">Best route</a></td>\n';
-  html += '    </tr>\n';
+
+function sendReport(form) {
+  var values = new FormData(form);
+  formType = values.get('type');
+  formLocation = values.get('location');
+  formSeverity = values.get('severity');
+  formInjured = values.get('injured');
+  formDead = values.get('dead');
+
+  if (values.has('injured_unknown')) { formInjured = 'unknown'; }
+  if (values.has('dead_unknown')) { formDead = 'unknown'; }
+  formDescription = values.get('description');
+
+  var error = addIncident(formType, formLocation, formSeverity, formInjured, formDead, formDescription, me.id);
+
+  if (error == '') {
+    setMessage('Report sent.', 'ok');
+    location.href = 'report_incident.php';
+    return false;
+  }
+
+  message = {text: error, type: 'error'};
+  showPage();
+  return false;
 }
-if (mine.length == 0) {
-  html += '    <tr><td colspan="7">Nothing assigned right now.</td></tr>\n';
+
+function showPage() {
+  var pageTitle = 'Report a New Incident';
+  var html = headerHtml(pageTitle);
+  html += '<div class="actions">\n';
+  html += '  <a class="btn secondary" href="' + back + '">&larr; Back to dashboard</a>\n';
+  html += '</div>\n';
+  html += '\n';
+  if (message) {
+    html += '  <div class="flash ' + message.type + '">' + e(message.text) + '</div>\n';
+  }
+  html += '\n';
+  html += '<form method="post" onsubmit="return sendReport(this);">\n';
+  html += '  <div class="form-grid">\n';
+  html += '    <div>\n';
+  html += '      <label>Type of disaster</label>\n';
+  html += '      <select name="type" required>\n';
+  html += '        <option value="" disabled ' + (formType == '' ? 'selected' : '') + '>Choose the type</option>\n';
+  for (var i = 0; i < incidentTypes.length; i++) {
+    html += '          <option value="' + incidentTypes[i] + '" ' + (formType == incidentTypes[i] ? 'selected' : '') + '>' + incidentTypes[i] + '</option>\n';
+  }
+  html += '      </select>\n';
+  html += '    </div>\n';
+  html += '    <div>\n';
+  html += '      <label>Location</label>\n';
+  html += '      <input name="location" required placeholder="Street and area" value="' + e(formLocation) + '">\n';
+  html += '    </div>\n';
+  html += '    <div>\n';
+  html += '      <label>How critical is the situation?</label>\n';
+  html += '      <select name="severity">\n';
+  for (var i = 0; i < severities.length; i++) {
+    html += '          <option value="' + severities[i] + '" ' + (formSeverity == severities[i] ? 'selected' : '') + '>' + ucfirst(severities[i]) + '</option>\n';
+  }
+  html += '      </select>\n';
+  html += '    </div>\n';
+  html += '    <div>\n';
+  html += '      <label>People injured</label>\n';
+  html += '      <input type="number" name="injured" min="0" value="' + (formInjured != 'unknown' ? e(formInjured) : '') + '">\n';
+  html += '      <label style="margin-top:6px"><input type="checkbox" name="injured_unknown" ' + (formInjured == 'unknown' ? 'checked' : '') + '> Unknown</label>\n';
+  html += '    </div>\n';
+  html += '    <div>\n';
+  html += '      <label>People dead</label>\n';
+  html += '      <input type="number" name="dead" min="0" value="' + (formDead != 'unknown' ? e(formDead) : '') + '">\n';
+  html += '      <label style="margin-top:6px"><input type="checkbox" name="dead_unknown" ' + (formDead == 'unknown' ? 'checked' : '') + '> Unknown</label>\n';
+  html += '    </div>\n';
+  html += '  </div>\n';
+  html += '\n';
+  html += '  <div style="margin-bottom:18px">\n';
+  html += '    <label>Description of the disaster</label>\n';
+  html += '    <textarea name="description" rows="5" required placeholder="Write what the caller told you, for example: two people were injured when two cars collided.">' + e(formDescription) + '</textarea>\n';
+  html += '  </div>\n';
+  html += '\n';
+  html += '  <button class="btn" type="submit">Send report</button>\n';
+  html += '</form>\n';
+  html += footerHtml();
+  document.getElementById('page').innerHTML = html;
 }
-html += '</table>\n';
-html += footerHtml();
-document.getElementById('page').innerHTML = html;
+
+showPage();
 </script>
 </body>
 </html>

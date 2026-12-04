@@ -2,7 +2,7 @@
 <html>
 <head>
 <title>create user</title>
-<link rel="stylesheet" href="create-user.css">
+<link rel="stylesheet" href="../CSS/create-user.css">
 </head>
 <body>
   <form id="form">
