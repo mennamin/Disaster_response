@@ -599,7 +599,7 @@ html += '</div>\n';
 html += '\n';
 html += '<div class="actions">\n';
 html += '  <a class="btn" href="backup-requests.php">Request backup</a>\n';
-html += '  <a class="btn secondary" href="reports.html">Report details</a>\n';
+html += '  <a class="btn secondary" href="../reports.html">Report details</a>\n';
 html += '</div>\n';
 html += '\n';
 html += '<h2>Our active incidents</h2>\n';

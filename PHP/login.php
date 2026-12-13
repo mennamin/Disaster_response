@@ -2,9 +2,10 @@
 <html>
 <head>
 <title>Log in</title>
-<link rel="stylesheet" href="../CSS/login.css">
+<link rel="stylesheet" href="/Disaster_response/Public/CSS/login.css">
 </head>
 <body>
+  
   <form id="form">
     <h2 id="title">Log in</h2>
     <input type="email" id="email" placeholder="Email" required>
@@ -41,5 +42,7 @@
       }
     };
   </script>
+
+ 
 </body>
 </html>

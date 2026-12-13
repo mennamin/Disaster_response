@@ -1,0 +1,15 @@
+RewriteEngine On
+RewriteBase /Disaster_response/
+
+
+RewriteCond %{THE_REQUEST} /Public/([^\s?]*) [NC]
+
+RewriteRule ^ %1 [L,NE,R=302]
+
+
+RewriteCond %{DOCUMENT_ROOT}/Disaster_response/Public/$1 !-f
+
+RewriteRule ^((?!Public/).*)$ Public/index.php?url=$1 [L,NC]
+
+RewriteRule ^((?!Public/).*)$ Public/$1 [L,NC]
+
