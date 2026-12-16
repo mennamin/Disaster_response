@@ -1,8 +1,11 @@
+<?php
+  echo $this->view('/includes/header');
+?>
 <!DOCTYPE html>
 <html>
 <head>
 <title>create user</title>
-<link rel="stylesheet" href="../CSS/create-user.css">
+<link rel="stylesheet" href="Disaster_response/Public/CSS/create_user.css">
 </head>
 <body>
   <form id="form">
@@ -106,3 +109,7 @@
   </script>
 </body>
 </html>
+
+<?php
+  echo $this->view('/includes/footer');
+?>

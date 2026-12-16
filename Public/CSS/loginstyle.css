@@ -1,6 +1,6 @@
 html { height: 100%; margin: 0; }
 body { height: 100%; margin: 0; background: #cadcec; }
-body { display: flex; align-items: center; justify-content: center;}
+body { display: flex; flex-direction: column;align-items: center; }
 form {
   display: flex; flex-direction: column; gap: 14px; width: 420px;
   background: #eaf0f9;

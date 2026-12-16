@@ -11,7 +11,7 @@ class Controller
             }
             else
             {
-                  require ("../Private/Views/404.view.php");
+                  require("../Private/Views/404.view.php");
             }
    
     }

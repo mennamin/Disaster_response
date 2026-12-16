@@ -10,7 +10,7 @@ public function __construct()
     
    $URL=$this->getURL();
   
-   if (file_exists("../Private/controller/".$URL[0].".php"))//just for safety
+   if (file_exists("../Private/controller/".$URL[0].".php"))
     {
      $this->controller = strtolower($URL[0]);
       unset($URL[0]);

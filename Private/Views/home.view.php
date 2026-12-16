@@ -1,3 +1,8 @@
+<?php
+  echo $this->view('/includes/header');
+ 
+?>
+
 <!<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,12 +12,13 @@
 <link rel="stylesheet" href="Disaster_response/Public/CSS/indexstyle.css" >
 </head>
 <body>
+  
  
   <div class="wrap">
     <div id ="imgbg">
     <img class="img" src="Disaster_response/Public/images/background.jpg"  alt ="firefighters saving others">
     </div>
-    <p class="slogan">A second can cost a life</p>
+    <p class="slogan"  id="aboutus">A second can cost a life</p>
 
     <main class="cards">
       <section class="card">
@@ -31,3 +37,6 @@
   </div>
 </body>
 </html>
+<?php
+  echo $this->view('/includes/footer');
+?>
