@@ -1,9 +1,4 @@
 <?php
-// Models/BackupDb.php
-// Connection helper for the backup request / audit log classes.
-// Uses the team's Database::getConnection() if it exists; otherwise falls back to the
-// XAMPP defaults (localhost, user root, no password, database datasetp).
-// To change the fallback database name, edit the DSN below.
 
 class BackupDb
 {
