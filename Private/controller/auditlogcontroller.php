@@ -1,9 +1,4 @@
 <?php
-// Private/controller/auditlogcontroller.php
-//
-//   index.php?url=auditlogcontroller            the Audit Log page (admin only)
-//   index.php?url=auditlogcontroller/listjson   same data as JSON (?action=&entity_type=&user_id=&page=)
-
 require_once __DIR__ . '/../../Services/PageAuth.php';
 require_once __DIR__ . '/../../Services/AuditLogService.php';
 
