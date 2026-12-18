@@ -1,13 +1,4 @@
 <?php
-// Private/controller/backuprequestcontroller.php
-//
-// PAGE (open in the browser):
-//   index.php?url=backuprequestcontroller            the Backup Requests page
-// FORM HANDLERS (used by the page):
-//   backuprequestcontroller/submit                   POST: new request
-//   backuprequestcontroller/savestatus/5             POST: change status of request 5
-// JSON (for fetch/AJAX if you want it):
-//   backuprequestcontroller/listjson   /stats   /show/5   /create (POST)   /updatestatus/5 (POST)
 
 require_once __DIR__ . '/../../Services/PageAuth.php';
 require_once __DIR__ . '/../../Services/backupRequestService.php';
@@ -24,7 +15,6 @@ class BackupRequestController extends Controller
         return $this->service;
     }
 
-    // ================= PAGE =================
 
     public function index(): void
     {
@@ -114,7 +104,6 @@ class BackupRequestController extends Controller
         $this->redirect($type, $text);
     }
 
-    // ================= JSON =================
 
     // POST: same fields as the form: incident_id, department, resource_type, quantity, priority, reason
     public function create(): void
@@ -163,7 +152,6 @@ class BackupRequestController extends Controller
         $this->respond($this->service()->updateStatus((int) $id, $userId, $this->input()['status'] ?? ''));
     }
 
-    // ================= helpers =================
 
     private function input(): array
     {
