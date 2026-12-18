@@ -1,3 +1,4 @@
+
 <?php
 declare(strict_types=1);
 
@@ -24,12 +25,17 @@ class ResourceSupplyService
     public function getSupply(int $id): array
     {
         if ($id <= 0) {
-            throw new InvalidArgumentException('A valid resource supply ID is required.');
+            throw new InvalidArgumentException(
+                'A valid resource supply ID is required.'
+            );
         }
 
         $supply = $this->repository->findById($id);
+
         if ($supply === null) {
-            throw new RuntimeException('Resource supply was not found.');
+            throw new RuntimeException(
+                'Resource supply was not found.'
+            );
         }
 
         return $supply;
@@ -41,51 +47,41 @@ class ResourceSupplyService
         $errors = $supply->validate();
 
         if ($errors !== []) {
-            throw new InvalidArgumentException(implode(' ', $errors));
+            throw new InvalidArgumentException(
+                implode(' ', $errors)
+            );
         }
 
         return $this->repository->create($supply);
     }
 
     public function updateSupply(int $id, array $input): bool
-{
-    if ($id <= 0) {
-        throw new InvalidArgumentException(
-            'A valid resource supply ID is required.'
-        );
-    }
+    {
+        if ($id <= 0) {
+            throw new InvalidArgumentException(
+                'A valid resource supply ID is required.'
+            );
+        }
 
-    $existing = $this->repository->findById($id);
+        $existing = $this->repository->findById($id);
 
-    if ($existing === null) {
-        throw new RuntimeException(
-            'Resource supply was not found.'
-        );
-    }
+        if ($existing === null) {
+            throw new RuntimeException(
+                'Resource supply was not found.'
+            );
+        }
 
-    // Keep old values for fields that were not submitted.
-    $mergedData = array_merge($existing, $input);
+        // Keep old values for fields that were not submitted.
+        $mergedData = array_merge($existing, $input);
+        $mergedData['id'] = $id;
 
-    // Always use the ID of the existing record.
-    $mergedData['id'] = $id;
-
-    $supply = ResourceSupply::fromArray($mergedData);
-    $errors = $supply->validate();
-
-    if ($errors !== []) {
-        throw new InvalidArgumentException(
-            implode(' ', $errors)
-        );
-    }
-
-    return $this->repository->update($id, $supply);
-}
-
-        $supply = ResourceSupply::fromArray($input);
+        $supply = ResourceSupply::fromArray($mergedData);
         $errors = $supply->validate();
 
         if ($errors !== []) {
-            throw new InvalidArgumentException(implode(' ', $errors));
+            throw new InvalidArgumentException(
+                implode(' ', $errors)
+            );
         }
 
         return $this->repository->update($id, $supply);
@@ -94,26 +90,40 @@ class ResourceSupplyService
     public function removeSupply(int $id): bool
     {
         if ($id <= 0) {
-            throw new InvalidArgumentException('A valid resource supply ID is required.');
+            throw new InvalidArgumentException(
+                'A valid resource supply ID is required.'
+            );
         }
+
         if ($this->repository->findById($id) === null) {
-            throw new RuntimeException('Resource supply was not found.');
+            throw new RuntimeException(
+                'Resource supply was not found.'
+            );
         }
 
         return $this->repository->delete($id);
     }
 
     /**
-     * Mark stock as issued/deployed (negative adjustment), or returned (positive).
+     * Negative quantity means issued stock.
+     * Positive quantity means returned stock.
      */
-    public function adjustAvailableQuantity(int $id, int $quantity): bool
-    {
+    public function adjustAvailableQuantity(
+        int $id,
+        int $quantity
+    ): bool {
         if ($id <= 0 || $quantity === 0) {
-            throw new InvalidArgumentException('A valid ID and a non-zero quantity are required.');
+            throw new InvalidArgumentException(
+                'A valid ID and a non-zero quantity are required.'
+            );
         }
+
         if ($this->repository->findById($id) === null) {
-            throw new RuntimeException('Resource supply was not found.');
+            throw new RuntimeException(
+                'Resource supply was not found.'
+            );
         }
+
         if (!$this->repository->adjustAvailable($id, $quantity)) {
             throw new DomainException(
                 'The quantity could not be adjusted. Check that available stock stays between zero and total quantity.'
