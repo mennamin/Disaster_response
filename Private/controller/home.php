@@ -15,8 +15,8 @@ error_reporting(E_ALL);
 
 
 
-          /*  $arr['ID'] = '501';
-          $arr['FirstName'] = 'Hana';
+          $arr['ID'] = '01';
+          $arr['FirstName'] = 'yasmin';
       $arr['LastName'] = 'Aevetba';
 $arr['CreatedAt'] = '2025-12-17';
 $arr['URL_ID'] = '3562';
@@ -25,7 +25,7 @@ $arr['Role'] = 'incident_managment';
 $arr['Birthdate'] = '2000-12-12';
 $arr['shift_time'] = 'night';
      $user->insert($arr);
- */
+ 
 
    /*    $user->update(456, [
     'FirstName' => 'sunday',

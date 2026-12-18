@@ -44,6 +44,10 @@ class model extends database
     public function insert ( $data )
     {
         $data = array_intersect_key($data, array_flip($this->allowed_columns));
+
+          if (empty($data)) {
+        return false;
+    }
           $keys =array_keys($data);
           $columns =implode(',',$keys);
           $values =':' . implode(',:',$keys);
