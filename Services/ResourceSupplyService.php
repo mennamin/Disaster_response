@@ -48,10 +48,38 @@ class ResourceSupplyService
     }
 
     public function updateSupply(int $id, array $input): bool
-    {
-        if ($id <= 0 || $this->repository->findById($id) === null) {
-            throw new RuntimeException('Resource supply was not found.');
-        }
+{
+    if ($id <= 0) {
+        throw new InvalidArgumentException(
+            'A valid resource supply ID is required.'
+        );
+    }
+
+    $existing = $this->repository->findById($id);
+
+    if ($existing === null) {
+        throw new RuntimeException(
+            'Resource supply was not found.'
+        );
+    }
+
+    // Keep old values for fields that were not submitted.
+    $mergedData = array_merge($existing, $input);
+
+    // Always use the ID of the existing record.
+    $mergedData['id'] = $id;
+
+    $supply = ResourceSupply::fromArray($mergedData);
+    $errors = $supply->validate();
+
+    if ($errors !== []) {
+        throw new InvalidArgumentException(
+            implode(' ', $errors)
+        );
+    }
+
+    return $this->repository->update($id, $supply);
+}
 
         $supply = ResourceSupply::fromArray($input);
         $errors = $supply->validate();
