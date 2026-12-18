@@ -1,10 +1,4 @@
 <?php
-// Models/BackupRequest.php
-// Table: backup_requests (see Database/Migrations/backup_requests_and_audit_logs.sql)
-//
-// Names are shown by joining teammates' tables ONLY if they exist:
-//   incidents(id, type, location)   users(ID, FirstName, LastName)
-// If a table is missing or its columns differ, the join is skipped and the page still works.
 
 require_once __DIR__ . '/BackupDb.php';
 
