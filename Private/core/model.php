@@ -3,6 +3,7 @@ class model extends database
 
 {
   protected $table;
+   protected $primary_key = 'ID'; 
   protected $allowed_columns = [];
 
 
@@ -50,5 +51,36 @@ class model extends database
           $query=("insert into $this->table ($columns) values ($values)");
           return $this->query($query,$data);
     }
+     
+
+   public function update($id, $data, $id_column = 'ID')
+{
+    
+    $data = array_intersect_key($data, array_flip($this->allowed_columns));
+
+    if (empty($data)) {
+        return false;
+    }
+
+   
+    $set = [];
+    foreach (array_keys($data) as $key) {
+        $set[] = "`$key` = :$key";
+    }
+
+    
+    $data['__id'] = $id;
+
+    $query = "update `{$this->table}` set " . implode(', ', $set) .
+             " where `$id_column` = :__id";
+
+    return $this->query($query, $data);
+}
+
+public function delete($id, $id_column = 'ID')
+{
+    $query = "delete from `{$this->table}` where `$id_column` = :__id";
+    return $this->query($query, ['__id' => $id]);
+}
 
 }
