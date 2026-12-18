@@ -1,10 +1,4 @@
 <?php
-// Services/PageAuth.php
-// Who is the current user? Reads $_SESSION['user_id'] and $_SESSION['role'] (set by the real login).
-//
-// DEV_MODE: the real login doesn't set a session yet, so while DEV_MODE is true and nobody is
-// logged in, requests run as user DEV_USER_ID with role DEV_ROLE. SET DEV_MODE TO false
-// once the real login works.
 
 class PageAuth
 {
@@ -12,7 +6,7 @@ class PageAuth
     const DEV_USER_ID = 1;
     const DEV_ROLE    = 'admin';
 
-    // Spelled both ways because create-user.php and the dashboards disagree.
+
     const REVIEW_ROLES = ['admin', 'incident_manager', 'incidentmanagment'];
 
     private static function start(): void
@@ -42,10 +36,7 @@ class PageAuth
         return self::DEV_MODE ? self::DEV_ROLE : '';
     }
 
-    // The project's .htaccess redirects any URL containing /Public/ (a redirect turns a form POST
-    // into a GET and loses the data), so every link and form must avoid /Public/.
-    // baseUrl()  -> /Disaster_response
-    // entryUrl() -> /Disaster_response/index.php  (the .htaccess sends it to Public/index.php, POST intact)
+
     public static function baseUrl(): string
     {
         return preg_replace('#(/Public)?/index\.php$#i', '', $_SERVER['SCRIPT_NAME']);
