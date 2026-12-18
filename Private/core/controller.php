@@ -15,5 +15,20 @@ class Controller
             }
    
     }
+
+ public function load_model($model)
+    {
+
+    if (file_exists("../Private/Models/".$model.".php"))
+        {
+           require ("../Private/Models/".$model.".php");
+            return $model = new $model();
+        }
+        return false;
+
+    }
+
+
+
 }
 
