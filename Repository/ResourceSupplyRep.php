@@ -1,12 +1,9 @@
+
 <?php
 declare(strict_types=1);
 
 require_once __DIR__ . '/../Models/ResourceSupply.php';
 
-/**
- * PDO data-access layer for resource_supplies.
- * Pass an already configured PDO connection to the constructor.
- */
 class ResourceSupplyRep
 {
     private PDO $db;
@@ -18,7 +15,6 @@ class ResourceSupplyRep
         $this->db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     }
 
-    /** Creates the table if the project database has not run the migration yet. */
     public function ensureTable(): void
     {
         $sql = "CREATE TABLE IF NOT EXISTS resource_supplies (
@@ -29,9 +25,11 @@ class ResourceSupplyRep
             available_quantity INT UNSIGNED NOT NULL DEFAULT 0,
             unit VARCHAR(30) NOT NULL DEFAULT 'unit',
             created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                ON UPDATE CURRENT_TIMESTAMP,
             UNIQUE KEY uq_department_resource (department, resource_name)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+
         $this->db->exec($sql);
     }
 
@@ -39,12 +37,16 @@ class ResourceSupplyRep
     {
         if ($department !== null && trim($department) !== '') {
             $stmt = $this->db->prepare(
-                'SELECT * FROM resource_supplies WHERE department = :department ORDER BY department, resource_name'
+                'SELECT * FROM resource_supplies
+                 WHERE department = :department
+                 ORDER BY department, resource_name'
             );
+
             $stmt->execute(['department' => trim($department)]);
         } else {
             $stmt = $this->db->query(
-                'SELECT * FROM resource_supplies ORDER BY department, resource_name'
+                'SELECT * FROM resource_supplies
+                 ORDER BY department, resource_name'
             );
         }
 
@@ -53,9 +55,14 @@ class ResourceSupplyRep
 
     public function findById(int $id): ?array
     {
-        $stmt = $this->db->prepare('SELECT * FROM resource_supplies WHERE id = :id LIMIT 1');
+        $stmt = $this->db->prepare(
+            'SELECT * FROM resource_supplies WHERE id = :id LIMIT 1'
+        );
+
         $stmt->execute(['id' => $id]);
+
         $row = $stmt->fetch();
+
         return $row ?: null;
     }
 
@@ -63,18 +70,22 @@ class ResourceSupplyRep
     {
         $stmt = $this->db->prepare(
             'INSERT INTO resource_supplies
-                (department, resource_name, total_quantity, available_quantity, unit)
-             VALUES (:department, :resource_name, :total_quantity, :available_quantity, :unit)'
+            (department, resource_name, total_quantity,
+             available_quantity, unit)
+            VALUES
+            (:department, :resource_name, :total_quantity,
+             :available_quantity, :unit)'
         );
+
         $stmt->execute([
             'department' => $supply->getDepartment(),
             'resource_name' => $supply->getResourceName(),
             'total_quantity' => $supply->getTotalQuantity(),
             'available_quantity' => $supply->getAvailableQuantity(),
-            'unit' => $supply->getUnit(),
+            'unit' => $supply->getUnit()
         ]);
 
-        return (int)$this->db->lastInsertId();
+        return (int) $this->db->lastInsertId();
     }
 
     public function update(int $id, ResourceSupply $supply): bool
@@ -88,39 +99,47 @@ class ResourceSupplyRep
                  unit = :unit
              WHERE id = :id'
         );
+
         $stmt->execute([
             'department' => $supply->getDepartment(),
             'resource_name' => $supply->getResourceName(),
             'total_quantity' => $supply->getTotalQuantity(),
             'available_quantity' => $supply->getAvailableQuantity(),
             'unit' => $supply->getUnit(),
-            'id' => $id,
+            'id' => $id
         ]);
 
-        return $stmt->rowCount() > 0;
+        return true;
     }
 
     public function delete(int $id): bool
     {
-        $stmt = $this->db->prepare('DELETE FROM resource_supplies WHERE id = :id');
+        $stmt = $this->db->prepare(
+            'DELETE FROM resource_supplies WHERE id = :id'
+        );
+
         $stmt->execute(['id' => $id]);
+
         return $stmt->rowCount() > 0;
     }
 
-    /**
-     * Adjust available stock atomically.
-     * Positive quantity adds stock; negative quantity removes stock.
-     */
     public function adjustAvailable(int $id, int $quantity): bool
     {
         $stmt = $this->db->prepare(
             'UPDATE resource_supplies
-             SET available_quantity = available_quantity + :quantity
+             SET available_quantity = available_quantity + :delta_set
              WHERE id = :id
-               AND available_quantity + :quantity >= 0
-               AND available_quantity + :quantity <= total_quantity'
+             AND available_quantity + :delta_min >= 0
+             AND available_quantity + :delta_max <= total_quantity'
         );
-        $stmt->execute(['quantity' => $quantity, 'id' => $id]);
+
+        $stmt->execute([
+            'delta_set' => $quantity,
+            'delta_min' => $quantity,
+            'delta_max' => $quantity,
+            'id' => $id
+        ]);
+
         return $stmt->rowCount() > 0;
     }
 
@@ -131,14 +150,11 @@ class ResourceSupplyRep
                 COUNT(*) AS resource_types,
                 COALESCE(SUM(total_quantity), 0) AS total_quantity,
                 COALESCE(SUM(available_quantity), 0) AS available_quantity,
-                COALESCE(SUM(total_quantity - available_quantity), 0) AS in_use_quantity
+                COALESCE(SUM(total_quantity - available_quantity), 0)
+                    AS in_use_quantity
              FROM resource_supplies'
         );
-        return $stmt->fetch() ?: [
-            'resource_types' => 0,
-            'total_quantity' => 0,
-            'available_quantity' => 0,
-            'in_use_quantity' => 0,
-        ];
+
+        return $stmt->fetch();
     }
 }
