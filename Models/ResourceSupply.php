@@ -228,4 +228,3 @@ class ResourceSupply
         return $this->unit;
     }
 }
-s
