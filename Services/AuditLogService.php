@@ -1,5 +1,4 @@
 <?php
-// Services/AuditLogService.php
 
 require_once __DIR__ . '/../Models/AuditLog.php';
 
@@ -12,10 +11,7 @@ class AuditLogService
         $this->auditLog = new AuditLog();
     }
 
-    /**
-     * Record an action. Never throws: a logging failure shouldn't break the main request.
-     * $details can be an array (stored as JSON) or a string.
-     */
+
     public function log(?int $userId, string $action, string $entityType, ?int $entityId = null, $details = null): bool
     {
         try {
