@@ -1,9 +1,10 @@
 
 <?php
+declare(strict_types=1);
 
 class database
 {
-    private $connection = null;
+    private ?PDO $connection = null;
 
     private function connect(): PDO
     {
@@ -11,14 +12,28 @@ class database
             return $this->connection;
         }
 
-        $host = $_ENV['servername'] ?? $_SERVER['servername'] ?? getenv('servername') ?: '';
-        $name = $_ENV['dbname'] ?? $_SERVER['dbname'] ?? getenv('dbname') ?: '';
-        $user = $_ENV['username'] ?? $_SERVER['username'] ?? getenv('username') ?: '';
-        $pass = $_ENV['password'] ?? $_SERVER['password'] ?? getenv('password') ?: '';
+        // Load .env from the project root
+        $envPath = dirname(__DIR__, 2) . '/.env';
+        $config = [];
+
+        if (is_file($envPath)) {
+            $parsed = parse_ini_file($envPath, false, INI_SCANNER_RAW);
+
+            if ($parsed === false) {
+                throw new RuntimeException('Unable to read the .env file.');
+            }
+
+            $config = $parsed;
+        }
+
+        $host = $config['servername'] ?? getenv('servername') ?: '';
+        $name = $config['dbname'] ?? getenv('dbname') ?: '';
+        $user = $config['username'] ?? getenv('username') ?: '';
+        $pass = $config['password'] ?? getenv('password') ?: '';
 
         if ($host === '' || $name === '') {
             throw new RuntimeException(
-                "Database configuration is missing. Check your .env file."
+                'Database configuration is missing. Check your .env file.'
             );
         }
 
@@ -43,21 +58,26 @@ class database
 
     public function query($query, $data = [], $data_type = "object")
     {
-        $connection = $this->connect();
-        $statement = $connection->prepare($query);
+        $statement = $this->connect()->prepare($query);
         $statement->execute($data);
 
         if ($statement->columnCount() > 0) {
-            if ($data_type === "object") {
-                $result = $statement->fetchAll(PDO::FETCH_OBJ);
-            } else {
-                $result = $statement->fetchAll(PDO::FETCH_ASSOC);
-            }
+            $result = ($data_type === "object")
+                ? $statement->fetchAll(PDO::FETCH_OBJ)
+                : $statement->fetchAll(PDO::FETCH_ASSOC);
 
             return count($result) > 0 ? $result : false;
         }
 
         return true;
+    }
+
+    public function value($query, $data = [])
+    {
+        $statement = $this->connect()->prepare($query);
+        $statement->execute($data);
+
+        return $statement->fetchColumn();
     }
 
     public function lastId()
