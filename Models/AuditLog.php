@@ -1,7 +1,4 @@
 <?php
-// Models/AuditLog.php
-// Table: audit_logs (see Database/Migrations/backup_requests_and_audit_logs.sql)
-// Append-only on purpose: there is no update or delete.
 
 require_once __DIR__ . '/BackupDb.php';
 
