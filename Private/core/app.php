@@ -1,11 +1,12 @@
 
 <?php
+declare(strict_types=1);
 
 class App
 {
-    protected $controller = "home";
-    protected $method = "index";
-    protected $params = [];
+    protected string $controller = "home";
+    protected string $method = "index";
+    protected array $params = [];
 
     public function __construct()
     {
@@ -13,17 +14,29 @@ class App
 
         $controllerName = strtolower($URL[0] ?? "home");
 
-        $controllerPath = "../Private/controller/" . $controllerName . ".php";
+        // Resource Supply controller
+        if ($controllerName === "resourcesupply") {
+            require_once __DIR__ . "/database.php";
+            require_once __DIR__ . "/../../Controllers/ResourceSupplyController.php";
 
-        if (file_exists($controllerPath)) {
-            $this->controller = $controllerName;
+            $database = new database();
+
+            $this->controller = new ResourceSupplyController(
+                $database->getConnection()
+            );
+        } else {
+            // Existing project controllers
+            $controllerPath = __DIR__ . "/../controller/" . $controllerName . ".php";
+
+            if (file_exists($controllerPath)) {
+                $this->controller = $controllerName;
+            }
+
+            require_once __DIR__ . "/../controller/" . $this->controller . ".php";
+
+            $className = $this->controller;
+            $this->controller = new $className();
         }
-
-        require_once "../Private/controller/" . $this->controller . ".php";
-
-        $className = $this->controller;
-
-        $this->controller = new $className();
 
         if (isset($URL[1]) && method_exists($this->controller, $URL[1])) {
             $this->method = $URL[1];
@@ -34,13 +47,22 @@ class App
 
         $this->params = array_values($URL);
 
-        call_user_func_array(
+        $result = call_user_func_array(
             [$this->controller, $this->method],
             $this->params
         );
+
+        if ($this->controller instanceof ResourceSupplyController) {
+            header('Content-Type: application/json; charset=utf-8');
+
+            echo json_encode(
+                $result,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            );
+        }
     }
 
-    private function getURL()
+    private function getURL(): array
     {
         $url = $_GET["url"] ?? "home";
 
