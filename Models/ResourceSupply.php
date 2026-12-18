@@ -1,10 +1,7 @@
+
 <?php
 declare(strict_types=1);
 
-/**
- * Resource Supply domain model.
- * One record represents one resource type held by one department.
- */
 class ResourceSupply
 {
     private ?int $id;
@@ -14,6 +11,9 @@ class ResourceSupply
     private int $availableQuantity;
     private string $unit;
     private ?string $updatedAt;
+    private array $inputErrors;
+
+    private const MAX_UNSIGNED_INT = 4294967295;
 
     public function __construct(
         string $department,
@@ -22,54 +22,166 @@ class ResourceSupply
         int $availableQuantity,
         string $unit = 'unit',
         ?int $id = null,
-        ?string $updatedAt = null
+        ?string $updatedAt = null,
+        array $inputErrors = []
     ) {
         $this->id = $id;
         $this->department = trim($department);
         $this->resourceName = trim($resourceName);
         $this->totalQuantity = $totalQuantity;
         $this->availableQuantity = $availableQuantity;
-        $this->unit = trim($unit) !== '' ? trim($unit) : 'unit';
+        $this->unit = trim($unit);
         $this->updatedAt = $updatedAt;
+        $this->inputErrors = $inputErrors;
     }
 
     public static function fromArray(array $data): self
     {
-        return new self(
-            (string)($data['department'] ?? ''),
-            (string)($data['resource_name'] ?? ''),
-            (int)($data['total_quantity'] ?? 0),
-            (int)($data['available_quantity'] ?? 0),
-            (string)($data['unit'] ?? 'unit'),
-            isset($data['id']) ? (int)$data['id'] : null,
-            isset($data['updated_at']) ? (string)$data['updated_at'] : null
+        $errors = [];
+
+        $department = self::readText($data, 'department', '', $errors);
+        $resourceName = self::readText($data, 'resource_name', '', $errors);
+        $unit = self::readText($data, 'unit', 'unit', $errors);
+
+        $totalQuantity = self::readInteger(
+            $data, 'total_quantity', 0, $errors
         );
+
+        $availableQuantity = self::readInteger(
+            $data, 'available_quantity', 0, $errors
+        );
+
+        $id = null;
+
+        if (isset($data['id'])) {
+            $parsedId = filter_var($data['id'], FILTER_VALIDATE_INT);
+
+            if ($parsedId === false || $parsedId <= 0) {
+                $errors[] = 'ID must be a positive whole number.';
+            } else {
+                $id = $parsedId;
+            }
+        }
+
+        $updatedAt = null;
+
+        if (isset($data['updated_at'])) {
+            if (!is_string($data['updated_at'])) {
+                $errors[] = 'Updated date must be text.';
+            } else {
+                $updatedAt = $data['updated_at'];
+            }
+        }
+
+        return new self(
+            $department,
+            $resourceName,
+            $totalQuantity,
+            $availableQuantity,
+            $unit,
+            $id,
+            $updatedAt,
+            $errors
+        );
+    }
+
+    private static function readText(
+        array $data,
+        string $key,
+        string $default,
+        array &$errors
+    ): string {
+        if (!array_key_exists($key, $data)) {
+            return $default;
+        }
+
+        if (!is_string($data[$key]) && !is_numeric($data[$key])) {
+            $errors[] = ucfirst(str_replace('_', ' ', $key))
+                . ' must be text.';
+            return '';
+        }
+
+        return trim((string) $data[$key]);
+    }
+
+    private static function readInteger(
+        array $data,
+        string $key,
+        int $default,
+        array &$errors
+    ): int {
+        if (!array_key_exists($key, $data)) {
+            return $default;
+        }
+
+        $value = $data[$key];
+
+        if (!is_int($value) && !is_string($value)) {
+            $errors[] = ucfirst(str_replace('_', ' ', $key))
+                . ' must be a whole number.';
+            return 0;
+        }
+
+        $value = trim((string) $value);
+        $parsed = filter_var($value, FILTER_VALIDATE_INT);
+
+        if ($parsed === false) {
+            $errors[] = ucfirst(str_replace('_', ' ', $key))
+                . ' must be a whole number.';
+            return 0;
+        }
+
+        return $parsed;
+    }
+
+    private static function textLength(string $value): int
+    {
+        return function_exists('mb_strlen')
+            ? mb_strlen($value, 'UTF-8')
+            : strlen($value);
     }
 
     public function validate(): array
     {
-        $errors = [];
+        $errors = $this->inputErrors;
 
         if ($this->department === '') {
             $errors[] = 'Department is required.';
+        } elseif (self::textLength($this->department) > 80) {
+            $errors[] = 'Department cannot exceed 80 characters.';
         }
+
         if ($this->resourceName === '') {
             $errors[] = 'Resource name is required.';
+        } elseif (self::textLength($this->resourceName) > 120) {
+            $errors[] = 'Resource name cannot exceed 120 characters.';
         }
-        if ($this->totalQuantity < 0) {
-            $errors[] = 'Total quantity cannot be negative.';
+
+        if (
+            $this->totalQuantity < 0 ||
+            $this->totalQuantity > self::MAX_UNSIGNED_INT
+        ) {
+            $errors[] = 'Total quantity must be between 0 and 4294967295.';
         }
-        if ($this->availableQuantity < 0) {
-            $errors[] = 'Available quantity cannot be negative.';
+
+        if (
+            $this->availableQuantity < 0 ||
+            $this->availableQuantity > self::MAX_UNSIGNED_INT
+        ) {
+            $errors[] = 'Available quantity must be between 0 and 4294967295.';
         }
+
         if ($this->availableQuantity > $this->totalQuantity) {
             $errors[] = 'Available quantity cannot exceed total quantity.';
         }
+
         if ($this->unit === '') {
             $errors[] = 'Unit is required.';
+        } elseif (self::textLength($this->unit) > 30) {
+            $errors[] = 'Unit cannot exceed 30 characters.';
         }
 
-        return $errors;
+        return array_values(array_unique($errors));
     }
 
     public function toArray(): array
@@ -86,10 +198,34 @@ class ResourceSupply
         ];
     }
 
-    public function getId(): ?int { return $this->id; }
-    public function getDepartment(): string { return $this->department; }
-    public function getResourceName(): string { return $this->resourceName; }
-    public function getTotalQuantity(): int { return $this->totalQuantity; }
-    public function getAvailableQuantity(): int { return $this->availableQuantity; }
-    public function getUnit(): string { return $this->unit; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getDepartment(): string
+    {
+        return $this->department;
+    }
+
+    public function getResourceName(): string
+    {
+        return $this->resourceName;
+    }
+
+    public function getTotalQuantity(): int
+    {
+        return $this->totalQuantity;
+    }
+
+    public function getAvailableQuantity(): int
+    {
+        return $this->availableQuantity;
+    }
+
+    public function getUnit(): string
+    {
+        return $this->unit;
+    }
 }
+s
