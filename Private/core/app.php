@@ -13,19 +13,16 @@ class App
         $url = $this->getURL();
         $route = strtolower($url[0] ?? "home");
 
-        // Resource Supply page
         if ($route === "resources") {
             require __DIR__ . "/../../PHP/resources.php";
             return;
         }
 
-        // Resource Supply API
         if ($route === "resourcesupply") {
             $this->runResourceSupply($url);
             return;
         }
 
-        // Existing project routes
         $controllerPath = __DIR__ . "/../controller/" . $route . ".php";
 
         if (is_file($controllerPath)) {
