@@ -161,8 +161,8 @@ class Incident
         $incident->dead = $deadCount;
         $incident->description = substr($description, 0, 1000);
 
-        $id = Incident::create($incident);
-        return array('ok' => true, 'id' => $id);
+        Incident::create($incident);
+        return array('ok' => true);
     }
 
     
@@ -196,7 +196,7 @@ class Incident
         return array('ok' => true);
     }
 
-   
+    
     public static function reporterStats($reporterId)
     {
         return array(
@@ -234,6 +234,17 @@ class Incident
     }
 
     
+    private static function rows($sql, $values = array())
+    {
+        $db = new database();
+        $result = $db->query($sql, $values, 'assoc');
+        if ($result === false) {
+            return array();
+        }
+        return $result;
+    }
+
+    
     private static function makeList($rows)
     {
         $list = array();
@@ -246,8 +257,7 @@ class Incident
     
     public static function create($incident)
     {
-        $db = new database();
-        $db->query('INSERT INTO incidents (reporter_id, type, location, severity, status, note, injured, dead, description)
+        Incident::rows('INSERT INTO incidents (reporter_id, type, location, severity, status, note, injured, dead, description)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', array(
             $incident->reporterId,
             $incident->type,
@@ -259,13 +269,11 @@ class Incident
             $incident->dead,
             $incident->description
         ));
-        return $db->lastId();
     }
 
     public static function findById($id)
     {
-        $db = new database();
-        $rows = $db->query(Incident::SELECT . 'WHERE incidents.id = ?', array((int)$id));
+        $rows = Incident::rows(Incident::SELECT . 'WHERE incidents.id = ?', array((int)$id));
         if (count($rows) == 0) {
             return null;
         }
@@ -274,47 +282,47 @@ class Incident
 
     public static function findAll()
     {
-        $db = new database();
-        return Incident::makeList($db->query(Incident::SELECT . Incident::ORDER));
+        return Incident::makeList(Incident::rows(Incident::SELECT . Incident::ORDER));
     }
 
     public static function findByReporter($reporterId)
     {
-        $db = new database();
-        return Incident::makeList($db->query(Incident::SELECT . 'WHERE incidents.reporter_id = ?' . Incident::ORDER, array((int)$reporterId)));
+        return Incident::makeList(Incident::rows(Incident::SELECT . 'WHERE incidents.reporter_id = ?' . Incident::ORDER, array((int)$reporterId)));
     }
 
     public static function findByStatus($status)
     {
-        $db = new database();
-        return Incident::makeList($db->query(Incident::SELECT . 'WHERE incidents.status = ?' . Incident::ORDER, array($status)));
+        return Incident::makeList(Incident::rows(Incident::SELECT . 'WHERE incidents.status = ?' . Incident::ORDER, array($status)));
     }
 
     public static function findByDepartment($departmentId)
     {
-        $db = new database();
-        return Incident::makeList($db->query(Incident::SELECT . 'WHERE incidents.department_id = ?' . Incident::ORDER, array((int)$departmentId)));
+        return Incident::makeList(Incident::rows(Incident::SELECT . 'WHERE incidents.department_id = ?' . Incident::ORDER, array((int)$departmentId)));
     }
 
     
     public static function update($id, $severity, $status, $note)
     {
-        $db = new database();
-        $db->query('UPDATE incidents SET severity = ?, status = ?, note = ? WHERE id = ?', array($severity, $status, $note, (int)$id));
+        Incident::rows('UPDATE incidents SET severity = ?, status = ?, note = ? WHERE id = ?', array($severity, $status, $note, (int)$id));
     }
 
     
     public static function assignDepartment($id, $departmentId)
     {
-        $db = new database();
-        $db->query("UPDATE incidents SET department_id = ?, status = 'assigned' WHERE id = ?", array((int)$departmentId, (int)$id));
+        Incident::rows("UPDATE incidents SET department_id = ?, status = 'assigned' WHERE id = ?", array((int)$departmentId, (int)$id));
     }
 
-   
+    
+    private static function countOf($sql, $values = array())
+    {
+        $rows = Incident::rows(str_replace('COUNT(*)', 'COUNT(*) AS total', $sql), $values);
+        return (int)$rows[0]['total'];
+    }
+
+    
     public static function countByStatus($statuses, $reporterId = null)
     {
-        $db = new database();
-       
+        
         $marks = implode(', ', array_fill(0, count($statuses), '?'));
         $sql = 'SELECT COUNT(*) FROM incidents WHERE status IN (' . $marks . ')';
         $values = $statuses;
@@ -322,22 +330,20 @@ class Incident
             $sql = $sql . ' AND reporter_id = ?';
             $values[] = (int)$reporterId;
         }
-        return (int)$db->value($sql, $values);
+        return Incident::countOf($sql, $values);
     }
 
     public static function countAll($reporterId = null)
     {
-        $db = new database();
         if ($reporterId === null) {
-            return (int)$db->value('SELECT COUNT(*) FROM incidents');
+            return Incident::countOf('SELECT COUNT(*) FROM incidents');
         }
-        return (int)$db->value('SELECT COUNT(*) FROM incidents WHERE reporter_id = ?', array((int)$reporterId));
+        return Incident::countOf('SELECT COUNT(*) FROM incidents WHERE reporter_id = ?', array((int)$reporterId));
     }
 
     
     public static function countCriticalActive()
     {
-        $db = new database();
-        return (int)$db->value("SELECT COUNT(*) FROM incidents WHERE severity = 'critical' AND status IN ('open', 'assigned')");
+        return Incident::countOf("SELECT COUNT(*) FROM incidents WHERE severity = 'critical' AND status IN ('open', 'assigned')");
     }
 }
