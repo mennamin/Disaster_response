@@ -1,0 +1,1 @@
+ALTER TABLE users ADD shift_time VARCHAR(7) NOT NULL CHECK (shift_time IN ('morning', 'night'));
