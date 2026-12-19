@@ -1,9 +1,11 @@
+
+
 <?php
   echo $this->view('/includes/header');
- 
 ?>
 
-<!<!DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -33,14 +35,11 @@
       </section>
     </main>
 
-    <div class="signin"><a href="Disaster_response/Public/PHP/login.php">Sign in</a></div>
+    <div class="signin"><a href="Disaster_response/Public/home">Sign in</a></div>
   </div>
 </body>
 </html>
-<?php
- echo"<pre>";
- print_r($rows);
-?>
+
 <?php
   echo $this->view('/includes/footer');
 ?>

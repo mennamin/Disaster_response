@@ -1,103 +1,202 @@
 <?php
-// The users page (admin only).
-//   GET  /users           the page
-//   GET  /users/all       the list of users as JSON
-//   POST /users/remove    delete one user (the page sends {"id": 5})
-// The users come from the user model (Private/Models/user.php, Menna's file). We only use it.
 
 class users extends Controller
 {
+    private $base = '/Disaster_response/Public/';
+
+  
+    private $roles = [
+        'reporter'           => 'Reporter',
+        'incident_managment' => 'Incident Manager',
+        'department'         => 'Department',
+        'admin'              => 'Admin',
+    ];
+
+ 
     function index()
     {
-        echo $this->view('users');
-    }
+        $me = $this->requireAdmin();
 
-    private function respond($data, $code = 200)
-    {
-        http_response_code($code);
-        header('Content-Type: application/json');
-        echo json_encode($data);
-    }
-
-    // true only for a logged in admin
-    private function isAdmin()
-    {
-        return !empty($_SESSION['user_id']) && isset($_SESSION['role']) && $_SESSION['role'] == 'admin';
-    }
-
-    // GET: all users (never the password).
-    public function all()
-    {
-        if (!$this->isAdmin()) {
-            return $this->respond(array('ok' => false, 'error' => 'You are not allowed to do this.'), 403);
+        $users = $this->load_model('user')->findAll();
+        foreach ($users as $u) {
+            unset($u->Psswd);
         }
-        try {
-            $model = $this->load_model('user');
-            $rows = $model->findAll();
-            if ($rows === false) {
-                $rows = array();
-            }
-            $list = array();
-            foreach ($rows as $row) {
-                // the id column is written ID or id depending on the migration, so check both
-                $id = 0;
-                if (isset($row->id)) { $id = (int)$row->id; }
-                elseif (isset($row->ID)) { $id = (int)$row->ID; }
 
-                $started = '';
-                if (isset($row->CreatedAt) && $row->CreatedAt) {
-                    $started = substr($row->CreatedAt, 0, 7);   // 2026-12
+        $message = $_SESSION['message'] ?? null;
+        unset($_SESSION['message']);
+
+        $this->view('users', [
+            'me'      => $me,
+            'users'   => $users,
+            'roles'   => $this->roles,
+            'message' => $message,
+        ]);
+    }
+
+  
+    function create()
+    {
+        $me     = $this->requireAdmin();
+        $errors = [];
+        $values = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $values = $_POST;
+            [$data, $errors] = $this->validate($_POST, null);
+
+            if (!$errors) {
+                $this->load_model('user')->insert($data);
+                $this->setMessage('User created.');
+                $this->go('users');
+            }
+        }
+
+        $this->showForm($me, null, $values, $errors);
+    }
+
+  
+    function edit($id = 0)
+    {
+        $me    = $this->requireAdmin();
+        $id    = (int)$id;
+        $model = $this->load_model('user');
+        $user  = $model->findById($id);
+
+        if (!$user) {
+            $this->setMessage('User not found.', 'error');
+            $this->go('users');
+        }
+
+        $errors = [];
+        $values = (array)$user;
+        unset($values['Psswd']);
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $values = $_POST;
+            [$data, $errors] = $this->validate($_POST, $id);
+
+            if ($id === (int)$me->id && ($data['Role'] ?? '') !== $user->Role) {
+                $errors[] = "You can't change your own role.";
+            }
+
+            if (!$errors) {
+                $model->update($id, $data);
+
+                if ($id === (int)$me->id) {
+                    $_SESSION['name'] = $data['FirstName'];
                 }
-                $list[] = array(
-                    'id' => $id,
-                    'name' => trim($row->FirstName . ' ' . $row->LastName),
-                    'email' => isset($row->Email) ? $row->Email : '',
-                    'role' => $row->Role,
-                    'started' => $started
-                );
+
+                $this->setMessage('User updated.');
+                $this->go('users');
             }
-            $this->respond(array('ok' => true, 'users' => $list));
-        } catch (Exception $e) {
-            error_log('Users error: ' . $e->getMessage());
-            $this->respond(array('ok' => false, 'error' => 'Something went wrong. Please try again.'), 500);
         }
+
+        $this->showForm($me, $id, $values, $errors);
+    }
+    
+    private function validate(array $in, $skipId)
+    {
+        $errors = [];
+
+        $data = [
+            'FirstName'  => trim($in['FirstName'] ?? ''),
+            'LastName'   => trim($in['LastName'] ?? ''),
+            'Email'      => strtolower(trim($in['Email'] ?? '')),
+            'Gender'     => $in['Gender'] ?? '',
+            'Role'       => $in['Role'] ?? '',
+            'Birthdate'  => trim($in['Birthdate'] ?? ''),
+            'shift_time' => trim($in['shift_time'] ?? ''),
+        ];
+        $password = $in['Psswd'] ?? '';
+
+        if ($data['FirstName'] === '' || $data['LastName'] === '') {
+            $errors[] = 'First and last name are required.';
+        }
+
+        if (!filter_var($data['Email'], FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Invalid email address.';
+        } else {
+            $rows = $this->load_model('user')->where('Email', $data['Email']);
+            foreach ($rows ?: [] as $row) {
+                if ($skipId === null || (int)$row->id !== (int)$skipId) {
+                    $errors[] = 'That email is already used by another user.';
+                    break;
+                }
+            }
+        }
+
+        if (!isset($this->roles[$data['Role']])) {
+            $errors[] = 'Invalid role.';
+        }
+
+        if (!in_array($data['Gender'], ['Male', 'Female'], true)) {
+            $errors[] = 'Please choose a gender.';
+        }
+
+        $date = DateTime::createFromFormat('Y-m-d', $data['Birthdate']);
+        if (!$date || $date->format('Y-m-d') !== $data['Birthdate']) {
+            $errors[] = 'Please enter a valid birth date.';
+        }
+
+        if ($data['shift_time'] === '') {
+            $errors[] = 'Shift is required.';
+        }
+
+        if ($password === '') {
+            if ($skipId === null) {
+                $errors[] = 'Password is required.';
+            }
+        } elseif (strlen($password) < 8) {
+            $errors[] = 'Password must be at least 8 characters.';
+        } else {
+            $data['Psswd'] = password_hash($password, PASSWORD_DEFAULT);
+        }
+
+        return [$data, $errors];
     }
 
-    // POST: delete one user.
-    public function remove()
+    private function showForm($me, $id, $values, $errors)
     {
-        if (!$this->isAdmin()) {
-            return $this->respond(array('ok' => false, 'error' => 'You are not allowed to do this.'), 403);
+        $this->view('user_form', [
+            'me'     => $me,
+            'id'     => $id,
+            'values' => $values,
+            'errors' => $errors,
+            'roles'  => $this->roles,
+        ]);
+    }
+
+    // Only logged-in admins get through. Returns the current user.
+    private function requireAdmin()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->go('login');
         }
-        $body = json_decode(file_get_contents('php://input'), true);
-        $id = 0;
-        if (is_array($body) && isset($body['id'])) {
-            $id = (int)$body['id'];
+
+        if (($_SESSION['role'] ?? '') !== 'admin') {
+            http_response_code(403);
+            exit('Access denied');
         }
-        if ($id <= 0) {
-            return $this->respond(array('ok' => false, 'error' => 'User not found.'), 400);
+
+        $me = $this->load_model('user')->findById($_SESSION['user_id']);
+
+        if (!$me) {
+            session_destroy();
+            $this->go('login');
         }
-        if ($id == (int)$_SESSION['user_id']) {
-            return $this->respond(array('ok' => false, 'error' => 'You cannot delete your own account.'), 400);
-        }
-        try {
-            $model = $this->load_model('user');
-            $found = $model->where('ID', $id);
-            if (!$found) {
-                return $this->respond(array('ok' => false, 'error' => 'User not found.'), 404);
-            }
-            if ($found[0]->Role == 'admin') {
-                return $this->respond(array('ok' => false, 'error' => 'You cannot delete an admin.'), 400);
-            }
-            $model->delete($id);
-            $this->respond(array('ok' => true, 'message' => 'User deleted.'));
-        } catch (Exception $e) {
-            error_log('Users error: ' . $e->getMessage());
-            // 23000 = the database refused because other rows (his reports) point to this user
-            if ($e->getCode() == '23000') {
-                return $this->respond(array('ok' => false, 'error' => 'This user cannot be deleted because he has reports.'), 409);
-            }
-            $this->respond(array('ok' => false, 'error' => 'Something went wrong. Please try again.'), 500);
-        }
+
+        unset($me->Psswd);
+        return $me;
+    }
+
+    private function setMessage($text, $type = 'ok')
+    {
+        $_SESSION['message'] = ['text' => $text, 'type' => $type];
+    }
+
+    private function go($path)
+    {
+        header('Location: ' . $this->base . $path);
+        exit;
     }
 }

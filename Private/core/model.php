@@ -1,90 +1,117 @@
-<?php 
+
+<?php
+
 class model extends database
-
 {
-  protected $table;
-   protected $primary_key = 'ID'; 
-  protected $allowed_columns = [];
+    protected $table;
+    protected $primary_key = 'ID';
+    protected $allowed_columns = [];
 
-
-    function __construct()
+    public function __construct()
     {
-        if (!property_exists($this ,'table'))
-            {
-                $this->table = $this::class ."s";
-            }
-
+        if (!isset($this->table)) {
+            $this->table = $this::class . "s";
+        }
     }
-     protected function checkColumn($column)
+
+    protected function checkColumn($column)
     {
         if (!in_array($column, $this->allowed_columns, true)) {
             throw new InvalidArgumentException("Invalid column: $column");
         }
-        return "$column";
-    }  
 
-    public function where($column,$value)
+        return "`$column`";
+    }
+
+    public function where($column, $value)
     {
+        $column = $this->checkColumn($column);
 
-        $query= "select * from $this->table where $column = :value";
-        return $this->query($query,[
+        $query = "SELECT * FROM `{$this->table}` WHERE $column = :value";
 
-           'value'=>$value
-           //to prevent sqli
-
+        return $this->query($query, [
+            'value' => $value
         ]);
     }
 
     public function findAll()
     {
-        $query ="select * from $this->table";
+        $query = "SELECT * FROM `{$this->table}`";
+
         return $this->query($query);
     }
 
-    public function insert ( $data )
+    public function insert($data)
     {
-        $data = array_intersect_key($data, array_flip($this->allowed_columns));
+        $data = array_intersect_key(
+            $data,
+            array_flip($this->allowed_columns)
+        );
 
-          if (empty($data)) {
-        return false;
-    }
-          $keys =array_keys($data);
-          $columns =implode(',',$keys);
-          $values =':' . implode(',:',$keys);
+        if (empty($data)) {
+            return false;
+        }
 
-          $query=("insert into $this->table ($columns) values ($values)");
-          return $this->query($query,$data);
-    }
-     
+        $keys = array_keys($data);
 
-   public function update($id, $data, $id_column = 'ID')
-{
-    
-    $data = array_intersect_key($data, array_flip($this->allowed_columns));
+        $columns = implode(',', array_map(
+            fn($key) => "`$key`",
+            $keys
+        ));
 
-    if (empty($data)) {
-        return false;
-    }
+        $values = ':' . implode(',:', $keys);
 
-   
-    $set = [];
-    foreach (array_keys($data) as $key) {
-        $set[] = "`$key` = :$key";
+        $query = "INSERT INTO `{$this->table}` ($columns)
+                  VALUES ($values)";
+
+        return $this->query($query, $data);
     }
 
-    
-    $data['__id'] = $id;
+    public function update($id, $data, $id_column = 'ID')
+    {
+        $data = array_intersect_key(
+            $data,
+            array_flip($this->allowed_columns)
+        );
 
-    $query = "update `{$this->table}` set " . implode(', ', $set) .
-             " where `$id_column` = :__id";
+        if (empty($data)) {
+            return false;
+        }
 
-    return $this->query($query, $data);
-}
+        $set = [];
 
-public function delete($id, $id_column = 'ID')
-{
-    $query = "delete from `{$this->table}` where `$id_column` = :__id";
-    return $this->query($query, ['__id' => $id]);
-}
+        foreach (array_keys($data) as $key) {
+            $set[] = "`$key` = :$key";
+        }
 
+        $data['__id'] = $id;
+
+        $query = "UPDATE `{$this->table}` SET "
+               . implode(', ', $set)
+               . " WHERE `$id_column` = :__id";
+
+        return $this->query($query, $data);
+    }
+
+    public function delete($id, $id_column = 'ID')
+    {
+        $query = "DELETE FROM `{$this->table}`
+                  WHERE `$id_column` = :__id";
+
+        return $this->query($query, [
+            '__id' => $id
+        ]);
+    }
+
+    public function findById($id)
+    {
+        $query = "SELECT * FROM `{$this->table}`
+                  WHERE `{$this->primary_key}` = :id LIMIT 1";
+
+        $rows = $this->query($query, [
+            'id' => $id
+        ]);
+
+        return $rows[0] ?? null;
+    }
 }

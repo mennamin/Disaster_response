@@ -5,3 +5,5 @@ VALUES (344,"menna","alaa","2026-12-17","234","female","incident_managment","200
 
 INSERT INTO users (ID, FirstName,LastName,CreatedAt,URL_ID,Gender,Role,Birthdate,shift_time)
 VALUES (124,"habeba","alaa","2025-12-17","632","female","incident_managment","2000-12-12","night");
+
+ALTER TABLE users MODIFY shift_time VARCHAR(7) NOT NULL CHECK (shift_time IN ('day', 'night'));

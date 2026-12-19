@@ -1,13 +1,15 @@
 <header class="hb">
   <a class="logo" id="name" href="#">Disaster Response System</a>
   <div class="panel" id="hb-panel">
-    <nav aria-label="Main"><ul class="links"><li><a href="Disaster_response/Public/home" aria-current="page">Home</a></li><li><a href="Disaster_response/Public/login">Log In</a></li><li><a href="Disaster_response/Public/home#aboutus">About</a></li></ul></nav>
+    <nav aria-label="Main"><ul class="links" class="logout"><li><a href="Disaster_response/Public/home" aria-current="page">Home</a></li><li><a href="Disaster_response/Public/login">Log In</a></li><li><a href="Disaster_response/Public/home#aboutus">About</a></li></ul></nav>
     <a class="cta" id="hotline" >Hotline 1234 <span aria-hidden="true">→</span></a>
   </div>
   <button class="toggle" type="button" aria-expanded="false" aria-controls="hb-panel" aria-label="Menu"><i></i><i></i><i></i></button>
 </header>
 
 <style>
+
+  
    #hotline
       {
         cursor:default;
@@ -16,10 +18,8 @@
       {
         cursor:default;
       }
-.hb{
- width:100%;
 
-}
+
 .hb{--hb-ink:rgb(21, 42, 100) ;--hb-pink:rgb(204, 220, 249);--hb-yellow: rgb(204, 220, 249);--hb-green:#6b7699;
   display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:22px;padding:14px 20px;background:#fff;border:3px solid var(--hb-ink);
   border-radius:14px;box-shadow:7px 7px 0 var(--hb-ink);color:var(--hb-ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
