@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="Disaster_response/Public/CSS/style.css">
 </head>
 <body>
+  <?php
+$this->require_login(['admin','department']);
+?>
 <div id="page"></div>
 <script>
 
@@ -87,26 +90,9 @@ var params = new URLSearchParams(location.search);
 
 function seedData() {
 
-  data.users = [
-    {id: 1, name: 'Peter Ben Parker', email: 'peterparker@gmail.com', role: 'reporter', started: '2018-03'},
-    {id: 2, name: 'Mary Jane', email: 'maryjane@gmail.com', role: 'incident_manager', started: '2019-06'},
-    {id: 3, name: 'Department Staff', email: 'staff@gmail.com', role: 'department', started: '2020-01'},
-    {id: 4, name: 'Admin', email: 'admin@city.gov', role: 'admin', started: '2017-09'}
-  ];
-  data.next_user_id = 5;
+ 
 
-  data.incidents = [
-    {id: 101, type: 'Fire', location: 'Nasr City', reporter_id: 1, severity: 'critical', status: 'assigned', note: 'Fire trucks on the way', time: '02:10', injured: 3, dead: 0, description: 'A fire started in a shop on the ground floor of a building.'},
-    {id: 100, type: 'Car accident', location: 'Maadi', reporter_id: 1, severity: 'high', status: 'open', note: '', time: '01:45', injured: 2, dead: 0, description: 'Two cars collided on the main road.'},
-    {id: 99, type: 'Burglary', location: 'Zamalek', reporter_id: 1, severity: 'medium', status: 'open', note: '', time: '01:10', injured: 0, dead: 0, description: 'A shop was broken into while the owner was away.'},
-    {id: 98, type: 'Burglary', location: 'Dokki', reporter_id: 1, severity: 'medium', status: 'resolved', note: 'Suspect arrested', time: '00:30', injured: 0, dead: 0, description: 'An apartment was robbed during the night.'},
-    {id: 97, type: 'Medical', location: 'Heliopolis', reporter_id: 1, severity: 'low', status: 'closed', note: '', time: '23:50', injured: 1, dead: 0, description: 'A man fainted in the street.'},
-    {id: 96, type: 'Car accident', location: 'Dokki', reporter_id: 1, severity: 'high', status: 'assigned', note: 'Ambulance sent', time: '00:50', injured: 4, dead: 1, description: 'A bus and a car collided at an intersection.'}
-  ];
-
-  data.backup_pending = 1;
-  saveData();
-}
+  
 
 if (!data.users || params.has('reset')) {
   seedData();

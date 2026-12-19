@@ -1,7 +1,7 @@
 <?php
 
 
-class Department
+class Department extends model
 {
     public $id;
     public $name;

@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/BackupDb.php';
 
-class BackupRequest
+class BackupRequest extends model
 {
     private PDO $db;
 

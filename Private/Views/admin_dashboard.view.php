@@ -8,6 +8,9 @@
 </head>
 <body>
 <div id="page"></div>
+<?php
+$this->require_login('admin');
+?>
 <script>
 
 

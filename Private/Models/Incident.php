@@ -1,7 +1,7 @@
 <?php
 
 
-class Incident
+class Incident extends model
 {
     public static $types = array('Fire', 'Car accident', 'Burglary', 'Medical emergency', 'Flood', 'Building collapse', 'Other');
     public static $severities = array('critical', 'high', 'medium', 'low');

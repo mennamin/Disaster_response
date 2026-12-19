@@ -1,6 +1,9 @@
 <?php
 
   $this->view('/includes/headerin');
+
+  
+$this->require_login('admin');
 ?>
 
 

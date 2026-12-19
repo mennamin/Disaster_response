@@ -1,3 +1,8 @@
+
+<?php
+
+$this->require_login(['admin', 'incident_managment','department']);
+?>
 <?php
 // Private/Views/backuprequests.view.php  (rendered by BackupRequestController::index)
 $e = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };

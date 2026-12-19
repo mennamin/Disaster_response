@@ -1,6 +1,6 @@
 <?php
 
-class BackupDb
+class BackupDb extends model
 {
     private static ?PDO $pdo = null;
     private static array $tables = [];

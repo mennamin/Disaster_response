@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/BackupDb.php';
 
-class AuditLog
+class AuditLog extends model
 {
     private PDO $db;
 

@@ -1,4 +1,8 @@
 <?php
+$this->require_login('admin');
+?>
+
+<?php
 // Private/Views/auditlog.view.php  (rendered by AuditLogController::index)
 $e = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
 $pageUrl  = $self . '?url=backuprequestcontroller';

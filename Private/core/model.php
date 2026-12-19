@@ -87,4 +87,11 @@ public function delete($id, $id_column = 'ID')
     return $this->query($query, ['__id' => $id]);
 }
 
+public function findById($id)
+{
+    $query = "select * from `{$this->table}` where `{$this->primary_key}` = :id limit 1";
+    $rows  = $this->query($query, ['id' => $id]);
+    return $rows[0] ?? null;
+}
+
 }

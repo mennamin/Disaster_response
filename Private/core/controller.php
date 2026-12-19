@@ -16,17 +16,22 @@ class Controller
         }
     }
      
-        public function require_login($role = null)
-    {
-        if (empty($_SESSION['user_id'])) {
-            header("Location: /Disaster_response/Public/login");
-            exit;
-        }
-        if ($role !== null && $_SESSION['role'] !== $role) {
+     public function require_login($roles = null)
+{
+    if (empty($_SESSION['user_id'])) {
+        header("Location: /Disaster_response/Public/login");
+        exit;
+    }
+
+    if ($roles !== null) {
+        $roles = (array) $roles; 
+
+        if (!in_array($_SESSION['role'] ?? null, $roles, true)) {
             http_response_code(403);
             die("Access denied");
         }
     }
+}
     
     public function view($view,$data =array())
     {
@@ -47,7 +52,7 @@ class Controller
 
     if (file_exists("../Private/Models/".$model.".php"))
         {
-           require ("../Private/Models/".$model.".php");
+           require_once ("../Private/Models/".$model.".php");
             return $model = new $model();
         }
         return false;

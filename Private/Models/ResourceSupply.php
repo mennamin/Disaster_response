@@ -2,7 +2,7 @@
 <?php
 declare(strict_types=1);
 
-class ResourceSupply
+class ResourceSupply extends model
 {
     private ?int $id;
     private string $department;
