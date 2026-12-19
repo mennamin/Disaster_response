@@ -8,7 +8,7 @@ class incidents extends Controller
 {
     
     private $reporter = 'reporter';
-    private $manager = 'incident_manager';
+    private $manager = 'incident_managment';   
     private $department = 'department';
     private $admin = 'admin';
 
@@ -55,11 +55,8 @@ class incidents extends Controller
     
     private function serverError($e)
     {
-        if ($e instanceof DatabaseException) {
-            $this->respond(array('ok' => false, 'error' => $e->getMessage()), 500);
-            return;
-        }
-        error_log('Unexpected error: ' . $e->getMessage());
+        
+        error_log('Incident error: ' . $e->getMessage());
         $this->respond(array('ok' => false, 'error' => 'Something went wrong. Please try again.'), 500);
     }
 
@@ -102,7 +99,7 @@ class incidents extends Controller
         try {
             $result = Incident::report($this->getInput(), $this->user['id']);
             if ($result['ok']) {
-                $this->respond(array('ok' => true, 'id' => $result['id'], 'message' => 'Report sent.'), 201);
+                $this->respond(array('ok' => true, 'message' => 'Report sent.'), 201);
             } else {
                 $this->respond($result, 400);
             }
@@ -111,7 +108,7 @@ class incidents extends Controller
         }
     }
 
-   
+    
     public function show($id = 0)
     {
         if (!$this->user) {
@@ -161,7 +158,7 @@ class incidents extends Controller
         }
     }
 
-   
+    
     public function assign()
     {
         if (!$this->allowed(array($this->manager, $this->admin))) {
@@ -208,7 +205,7 @@ class incidents extends Controller
         }
     }
 
-   
+    
     public function departments()
     {
         if (!$this->allowed(array($this->manager, $this->admin, $this->department))) {
