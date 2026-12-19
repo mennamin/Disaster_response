@@ -21,11 +21,21 @@ class Department
 
     
 
-    public static function findAll()
+    
+    private static function rows($sql, $values = array())
     {
         $db = new database();
+        $result = $db->query($sql, $values, 'assoc');
+        if ($result === false) {
+            return array();
+        }
+        return $result;
+    }
+
+    public static function findAll()
+    {
         $list = array();
-        foreach ($db->query('SELECT * FROM departments ORDER BY name') as $row) {
+        foreach (Department::rows('SELECT * FROM departments ORDER BY name') as $row) {
             $list[] = Department::fromRow($row);
         }
         return $list;
@@ -33,8 +43,7 @@ class Department
 
     public static function findById($id)
     {
-        $db = new database();
-        $rows = $db->query('SELECT * FROM departments WHERE id = ?', array((int)$id));
+        $rows = Department::rows('SELECT * FROM departments WHERE id = ?', array((int)$id));
         if (count($rows) == 0) {
             return null;
         }
@@ -43,8 +52,7 @@ class Department
 
     public static function findByName($name)
     {
-        $db = new database();
-        $rows = $db->query('SELECT * FROM departments WHERE name = ?', array($name));
+        $rows = Department::rows('SELECT * FROM departments WHERE name = ?', array($name));
         if (count($rows) == 0) {
             return null;
         }
@@ -54,8 +62,6 @@ class Department
     
     public static function create($department)
     {
-        $db = new database();
-        $db->query('INSERT INTO departments (name) VALUES (?)', array($department->name));
-        return $db->lastId();
+        Department::rows('INSERT INTO departments (name) VALUES (?)', array($department->name));
     }
 }
