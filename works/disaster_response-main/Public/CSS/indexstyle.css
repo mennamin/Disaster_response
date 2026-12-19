@@ -1,0 +1,124 @@
+:root {
+  --blue: rgb(204, 220, 249);
+  --blue-soft: rgb(230, 238, 253);
+  --cream: #fbf8f1;
+  --ink: #2a3140;
+  --muted: #5b6475;
+  --edge: rgb(176, 198, 240);
+  --radius: 16px;
+  --shadow: 0 8px 24px rgba(60, 90, 150, 0.12);
+}
+
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+  color: var(--ink);
+  line-height: 1.65;
+  background: linear-gradient(180deg, var(--blue-soft) 0, var(--cream) 420px);
+  background-color: var(--cream);
+  min-height: 100vh;
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 20px 56px;
+}
+
+#imgbg {
+  background: var(--blue-soft);
+  border: 1px solid var(--edge);
+  border-radius: calc(var(--radius) + 6px);
+  padding: 12px;
+  box-shadow: var(--shadow);
+}
+
+#imgbg .img {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 40vw, 400px);
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.slogan {
+  width: fit-content;
+  max-width: 100%;
+  margin: 28px auto;
+  padding: 10px 28px;
+  background: var(--blue);
+  border-radius: 999px;
+  font-size: clamp(1.5rem, 2.4vw, 1.35rem);
+  font-weight: 600;
+  font-family:serif;
+ font-style: italic;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+  margin: 0 0 40px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-top: 5px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  min-height: 200px;
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.35rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.signin { text-align: center; }
+
+.signin a {
+  display: inline-block;
+  padding: 13px 52px;
+  background: var(--blue);
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.signin a:hover {
+  background: var(--blue-soft);
+  transform: translateY(-2px);
+}
+
+.signin a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.parag
+{
+     font-family:serif;
+     font-style: italic; 
+}
+
+.header
+{
+     font-family:serif;
+}
