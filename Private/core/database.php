@@ -2,6 +2,10 @@
 <?php
 declare(strict_types=1);
 
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
+
 class database
 {
     private ?PDO $connection = null;
@@ -12,15 +16,20 @@ class database
             return $this->connection;
         }
 
-        // Load .env from the project root
         $envPath = dirname(__DIR__, 2) . '/.env';
         $config = [];
 
         if (is_file($envPath)) {
-            $parsed = parse_ini_file($envPath, false, INI_SCANNER_RAW);
+            $parsed = parse_ini_file(
+                $envPath,
+                false,
+                INI_SCANNER_RAW
+            );
 
             if ($parsed === false) {
-                throw new RuntimeException('Unable to read the .env file.');
+                throw new RuntimeException(
+                    'Unable to read the .env file.'
+                );
             }
 
             $config = $parsed;
