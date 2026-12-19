@@ -16,15 +16,15 @@ class incidents extends Controller
 
     public function __construct()
     {
-        if (session_status() != PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-        if (isset($_SESSION['user'])) {
-            $this->user = $_SESSION['user'];
+        
+        parent::__construct();
+        
+        if (!empty($_SESSION['user_id'])) {
+            $this->user = array('id' => (int)$_SESSION['user_id'], 'role' => $_SESSION['role']);
         }
     }
 
-    
+   
     private function getInput()
     {
         $body = json_decode(file_get_contents('php://input'), true);
@@ -52,10 +52,10 @@ class incidents extends Controller
         $this->respond(array('ok' => false, 'error' => 'You are not allowed to do this.'), 403);
     }
 
-    
+   
     private function serverError($e)
     {
-        
+       
         error_log('Incident error: ' . $e->getMessage());
         $this->respond(array('ok' => false, 'error' => 'Something went wrong. Please try again.'), 500);
     }
@@ -108,7 +108,7 @@ class incidents extends Controller
         }
     }
 
-    
+   
     public function show($id = 0)
     {
         if (!$this->user) {
