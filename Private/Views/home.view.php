@@ -37,10 +37,7 @@
   </div>
 </body>
 </html>
-<?php
- echo"<pre>";
- print_r($rows);
-?>
+
 <?php
   echo $this->view('/includes/footer');
 ?>

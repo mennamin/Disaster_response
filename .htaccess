@@ -13,3 +13,6 @@ RewriteRule ^((?!Public/).*)$ Public/index.php?url=$1 [L,NC]
 
 RewriteRule ^((?!Public/).*)$ Public/$1 [L,NC]
 
+
+
+

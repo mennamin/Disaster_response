@@ -1,7 +1,4 @@
-<?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+
 ?> 
 
 <?php
@@ -11,11 +8,11 @@ error_reporting(E_ALL);
 
       function index()
     {
-    $user = $this->load_model("user");
+  //  $user = $this->load_model("user");
 
 
 
-          $arr['ID'] = '01';
+        /*  $arr['ID'] = '01';
           $arr['FirstName'] = 'yasmin';
       $arr['LastName'] = 'Aevetba';
 $arr['CreatedAt'] = '2025-12-17';
@@ -24,7 +21,7 @@ $arr['Gender'] = 'female';
 $arr['Role'] = 'incident_managment';
 $arr['Birthdate'] = '2000-12-12';
 $arr['shift_time'] = 'night';
-     $user->insert($arr);
+     $user->insert($arr);*/
  
 
    /*    $user->update(456, [
@@ -32,9 +29,9 @@ $arr['shift_time'] = 'night';
     'LastName'  => 'monday',
 ]);
 */
-    //   $user->delete(598695);
-     $data =$user->findAll();
-     $this->view('home',['rows'=>$data]);
+     // $user->delete();
+   //  $data =$user->findAll();
+     $this->view('home');
      
     }
  } 
